@@ -4,3 +4,8 @@ __pycache__/
 *.pyo
 app.log
 .DS_Store
+config.json
+stats.json
+*.egg-info/
+dist/
+build/

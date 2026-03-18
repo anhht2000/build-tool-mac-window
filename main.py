@@ -1,10 +1,14 @@
-import sys, logging
+import sys
+import logging
 from PyQt5.QtWidgets import QApplication, QLabel
 
 logging.basicConfig(
-    filename="app.log",
     level=logging.DEBUG,
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    handlers=[
+        logging.FileHandler("app.log"),
+        logging.StreamHandler(),
+    ],
 )
 
 def main():
