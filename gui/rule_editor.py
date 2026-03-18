@@ -1,9 +1,9 @@
 # gui/rule_editor.py
 from PyQt5.QtWidgets import (
-    QDialog, QFormLayout, QComboBox, QSpinBox, QDialogButtonBox, QLabel
+    QDialog, QFormLayout, QComboBox, QSpinBox, QDialogButtonBox,
 )
 from engine.config import TacticalRule
-from gui.settings_dialog import TRIGGER_LABELS
+from gui.constants import TRIGGER_LABELS
 
 class RuleEditorDialog(QDialog):
     def __init__(self, parent=None):

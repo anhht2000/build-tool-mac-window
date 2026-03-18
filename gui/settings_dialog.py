@@ -1,27 +1,11 @@
 from PyQt5.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QCheckBox,
+    QDialog, QVBoxLayout, QHBoxLayout, QComboBox, QCheckBox,
     QTimeEdit, QSpinBox, QListWidget, QPushButton, QGroupBox,
-    QFormLayout, QDialogButtonBox, QListWidgetItem, QMessageBox
+    QFormLayout, QDialogButtonBox,
 )
-from PyQt5.QtCore import QTime, Qt
+from PyQt5.QtCore import QTime
 from engine.config import ConfigManager, TacticalRule, SchedulerConfig
-
-TRIGGER_LABELS = {
-    "score_losing":       "Losing by N goals",
-    "score_winning":      "Winning by N goals",
-    "score_drawing":      "Score is drawing",
-    "score_equalised":    "Score just equalised (was winning → drawing)",
-    "time_reached":       "Minute >= X",
-    "halftime":           "Half-time start",
-    "extra_time_start":   "Extra time starts",
-    "overtime_start":     "Minute >= 90",
-    "penalty_shootout":   "Penalty shootout",
-    "time_and_score":     "Minute >= X AND score state",
-    "session_match_n":    "Session match number N",
-    "session_streak_loss":"N consecutive losses",
-    "session_streak_win": "N consecutive wins",
-    "match_start":        "Match start (reset formation)",
-}
+from gui.constants import TRIGGER_LABELS
 
 class SettingsDialog(QDialog):
     def __init__(self, config_mgr: ConfigManager, parent=None):
@@ -122,6 +106,8 @@ class SettingsDialog(QDialog):
 
     def _move_rule(self, direction: int):
         row = self.rule_list.currentRow()
+        if row < 0:
+            return
         new_row = row + direction
         if 0 <= new_row < len(self._rules):
             self._rules.insert(new_row, self._rules.pop(row))

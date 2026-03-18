@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QSystemTrayIcon, QMenu, QAction
+from PyQt5.QtWidgets import QSystemTrayIcon, QMenu, QAction, QApplication
 from PyQt5.QtGui import QIcon
 
 class TrayIcon(QSystemTrayIcon):
@@ -10,7 +10,7 @@ class TrayIcon(QSystemTrayIcon):
         menu = QMenu()
         menu.addAction(QAction("Show", self, triggered=main_window.show))
         menu.addSeparator()
-        menu.addAction(QAction("Quit", self, triggered=main_window.close))
+        menu.addAction(QAction("Quit", self, triggered=lambda: QApplication.instance().quit()))
         self.setContextMenu(menu)
         self.activated.connect(self._on_activated)
 

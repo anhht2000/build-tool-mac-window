@@ -1,0 +1,16 @@
+TRIGGER_LABELS = {
+    "score_losing":        "Losing by N goals",
+    "score_winning":       "Winning by N goals",
+    "score_drawing":       "Score is drawing",
+    "score_equalised":     "Score just equalised (was winning → drawing)",
+    "time_reached":        "Minute >= X",
+    "halftime":            "Half-time start",
+    "extra_time_start":    "Extra time starts",
+    "overtime_start":      "Minute >= 90",
+    "penalty_shootout":    "Penalty shootout",
+    "time_and_score":      "Minute >= X AND score state",
+    "session_match_n":     "Session match number N",
+    "session_streak_loss": "N consecutive losses",
+    "session_streak_win":  "N consecutive wins",
+    "match_start":         "Match start (reset formation)",
+}
