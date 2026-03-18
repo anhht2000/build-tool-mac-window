@@ -2,20 +2,23 @@ from PyQt5.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QLabel, QGroupBox, QGridLayout
 )
-from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtCore import Qt, QTimer, pyqtSignal
 from engine.core import BotEngine
 from engine.config import ConfigManager
 from engine.stats import StatsManager
 from engine.detector import GameState
 
 class MainWindow(QMainWindow):
+    _state_signal = pyqtSignal(object)  # carries GameState
+
     def __init__(self):
         super().__init__()
         self.config_mgr = ConfigManager()
         self.stats_mgr = StatsManager()
         self.bot = BotEngine(self.config_mgr.config, self.stats_mgr)
-        self.bot.on_state_change = self._on_state_change
         self._setup_ui()
+        self._state_signal.connect(self._apply_state_label)
+        self.bot.on_state_change = lambda s: self._state_signal.emit(s)
         self._timer = QTimer()
         self._timer.timeout.connect(self._refresh_stats)
         self._timer.start(1000)
@@ -70,11 +73,11 @@ class MainWindow(QMainWindow):
         self.btn_stop.setEnabled(False)
         self.lbl_status.setText("Status: Stopped")
 
-    def _on_state_change(self, state: GameState):
+    def _apply_state_label(self, state: GameState):
         self.lbl_status.setText(f"Status: {state.name}")
 
     def _refresh_stats(self):
-        s = self.stats_mgr.stats
+        s = dict(self.stats_mgr.stats)  # shallow copy avoids torn reads
         self.lbl_total.setText(f"Matches: {s['total']}")
         self.lbl_wins.setText(f"Wins: {s['wins']}")
         self.lbl_draws.setText(f"Draws: {s['draws']}")
@@ -87,7 +90,7 @@ class MainWindow(QMainWindow):
         if dlg.exec_():
             self.bot.stop()
             self.bot = BotEngine(self.config_mgr.config, self.stats_mgr)
-            self.bot.on_state_change = self._on_state_change
+            self.bot.on_state_change = lambda s: self._state_signal.emit(s)
             self.btn_start.setEnabled(True)
             self.btn_stop.setEnabled(False)
 

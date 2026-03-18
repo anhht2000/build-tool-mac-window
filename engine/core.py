@@ -38,6 +38,8 @@ class BotEngine:
 
     def stop(self):
         self.running = False
+        if self._thread is not None and self._thread.is_alive():
+            self._thread.join(timeout=1.0)
 
     def _loop(self):
         while self.running:
