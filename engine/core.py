@@ -63,14 +63,18 @@ class BotEngine:
 
     def _handle_transition(self, prev: GameState, new: GameState):
         if new == GameState.IN_MATCH:
+            # Reset per-match rules and apply match_start formation
             formation = self.tactical.on_match_start()
             if formation:
                 self.executor.change_formation(formation)
+            # Do NOT call apply_tactical_evaluation here — context is stale from previous match
         elif new == GameState.RESULT:
             self._matches_played += 1
             self._update_session_streaks_from_stats()
-
-        self.apply_tactical_evaluation()
+            self.apply_tactical_evaluation()
+        else:
+            # For all other transitions (SEARCHING, IDLE, etc.), evaluate tactical rules
+            self.apply_tactical_evaluation()
 
     def _update_session_streaks_from_stats(self):
         s = self.stats.stats
@@ -80,6 +84,10 @@ class BotEngine:
         elif s["streak_type"] == "win":
             self._session_streak_win = s["current_streak"]
             self._session_streak_loss = 0
+        else:
+            # "draw" or "none" — reset both streaks
+            self._session_streak_loss = 0
+            self._session_streak_win = 0
 
     def apply_tactical_evaluation(self):
         self._match_context.session_match_n = self._matches_played

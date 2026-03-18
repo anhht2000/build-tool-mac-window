@@ -41,9 +41,11 @@ def test_scheduler_trigger_calls_execute_action(engine):
     engine.scheduler.should_trigger = MagicMock(return_value=True)
     engine.scheduler.execute_action = MagicMock()
     engine.start()
-    time.sleep(0.3)
-    engine.scheduler.execute_action.assert_called()
-    engine.stop()
+    try:
+        time.sleep(0.3)
+        engine.scheduler.execute_action.assert_called()
+    finally:
+        engine.stop()
 
 def test_tactical_formation_change_called_on_evaluate(engine):
     from engine.config import TacticalRule
