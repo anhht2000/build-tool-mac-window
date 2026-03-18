@@ -38,3 +38,11 @@ def test_trigger_only_fires_once():
     assert eng.should_trigger(matches_played=0, now=now)
     eng.mark_triggered()
     assert not eng.should_trigger(matches_played=0, now=now)
+
+def test_reset_restores_trigger_ability():
+    eng = SchedulerEngine(_cfg(condition="time", time="14:00"))
+    now = datetime(2026, 1, 1, 14, 0)
+    eng.mark_triggered()
+    assert not eng.should_trigger(matches_played=0, now=now)
+    eng.reset()
+    assert eng.should_trigger(matches_played=0, now=now)

@@ -1,13 +1,22 @@
+import logging
 import os
 import platform
 from datetime import datetime
 from engine.config import SchedulerConfig
+
+logger = logging.getLogger(__name__)
 
 
 class SchedulerEngine:
     def __init__(self, config: SchedulerConfig):
         self.config = config
         self._triggered = False
+        try:
+            h, m = config.time.split(":")
+            self._time_hm = (int(h), int(m))
+        except (ValueError, AttributeError) as e:
+            logger.warning("Invalid scheduler time %r: %s — defaulting to 00:00", config.time, e)
+            self._time_hm = (0, 0)
 
     def should_trigger(self, matches_played: int, now: datetime = None) -> bool:
         if not self.config.enabled or self._triggered:
@@ -25,8 +34,7 @@ class SchedulerEngine:
         return False
 
     def _time_met(self, now: datetime) -> bool:
-        h, m = map(int, self.config.time.split(":"))
-        return now.hour > h or (now.hour == h and now.minute >= m)
+        return (now.hour, now.minute) >= self._time_hm
 
     def mark_triggered(self):
         self._triggered = True
@@ -54,3 +62,5 @@ class SchedulerEngine:
                 os.system("rundll32.exe powrprof.dll,SetSuspendState 0,1,0")
             else:
                 os.system("pmset sleepnow")
+        else:
+            logger.warning("Unknown scheduler action %r — no action taken", action)
