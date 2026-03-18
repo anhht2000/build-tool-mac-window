@@ -36,7 +36,8 @@ class ActionExecutor:
         try:
             self._win_hwnd = self._win32gui.FindWindow(None, title)
             return bool(self._win_hwnd)
-        except Exception:
+        except Exception as e:
+            logger.warning("find_game_window failed: %s", e)
             return False
 
     def click(self, x: int, y: int, button: Button = Button.left):
@@ -50,11 +51,10 @@ class ActionExecutor:
 
     def _win32_click(self, x: int, y: int):
         import win32api
-        import win32con
         lParam = win32api.MAKELONG(x, y)
-        self._win32gui.PostMessage(self._win_hwnd, win32con.WM_LBUTTONDOWN, win32con.MK_LBUTTON, lParam)
+        self._win32gui.PostMessage(self._win_hwnd, self._win32con.WM_LBUTTONDOWN, self._win32con.MK_LBUTTON, lParam)
         time.sleep(0.05)
-        self._win32gui.PostMessage(self._win_hwnd, win32con.WM_LBUTTONUP, 0, lParam)
+        self._win32gui.PostMessage(self._win_hwnd, self._win32con.WM_LBUTTONUP, 0, lParam)
 
     def press_key(self, key: str):
         k = getattr(Key, key.lower(), key)
@@ -63,8 +63,12 @@ class ActionExecutor:
         self._keyboard.release(k)
 
     def change_formation(self, formation: str):
-        key = _FORMATION_KEYS.get(formation, _FORMATION_KEYS["default"])
-        logger.info("Changing formation to %s via key %s", formation, key)
+        key = _FORMATION_KEYS.get(formation)
+        if key is None:
+            logger.warning("Unknown formation %r — defaulting to F5", formation)
+            key = _FORMATION_KEYS["default"]
+        else:
+            logger.info("Changing formation to %s via key %s", formation, key)
         self.press_key(key)
 
     def type_text(self, text: str):
