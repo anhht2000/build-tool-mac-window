@@ -1,6 +1,6 @@
-import sys
-import logging
-from PyQt5.QtWidgets import QApplication, QLabel
+import sys, logging
+from PyQt5.QtWidgets import QApplication
+from gui.main_window import MainWindow
 
 logging.basicConfig(
     level=logging.DEBUG,
@@ -13,8 +13,8 @@ logging.basicConfig(
 
 def main():
     app = QApplication(sys.argv)
-    label = QLabel("FCO Bot - Starting...")
-    label.show()
+    window = MainWindow()
+    window.show()
     sys.exit(app.exec_())
 
 if __name__ == "__main__":
