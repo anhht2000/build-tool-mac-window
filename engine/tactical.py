@@ -56,8 +56,8 @@ class TacticalEngine:
         if t == "score_drawing":
             return ctx.score_diff == 0
         if t == "score_equalised":
-            # Transition: was winning (prev > 0), now drawing (curr == 0)
-            return ctx.prev_score_diff > 0 and ctx.score_diff == 0
+            # "Equalised" = trailing team scored to level (losing → drawing)
+            return ctx.prev_score_diff < 0 and ctx.score_diff == 0
         if t == "time_reached":
             return ctx.minute >= (rule.minute or 0)
         if t == "halftime":
