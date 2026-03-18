@@ -9,7 +9,7 @@ def test_default_config_created(tmp_path):
 def test_load_formation(tmp_path):
     path = tmp_path / "config.json"
     cm = ConfigManager(str(path))
-    assert cm.config.formation in ("A", "B", "C")
+    assert cm.config.formation == "A"
 
 def test_save_and_reload(tmp_path):
     path = tmp_path / "config.json"
@@ -22,7 +22,7 @@ def test_save_and_reload(tmp_path):
 def test_scheduler_defaults(tmp_path):
     path = tmp_path / "config.json"
     cm = ConfigManager(str(path))
-    assert cm.config.scheduler.condition in ("time", "match_count", "both")
+    assert cm.config.scheduler.condition == "time"
 
 def test_tactical_rules_default_empty(tmp_path):
     path = tmp_path / "config.json"

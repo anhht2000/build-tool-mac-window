@@ -42,12 +42,25 @@ class ConfigManager:
             self.save()
 
     def _load(self) -> BotConfig:
-        with open(self.path) as f:
-            data = json.load(f)
-        sched = SchedulerConfig(**data.pop("scheduler", {}))
-        rules = [TacticalRule(**r) for r in data.pop("tactical_rules", [])]
-        return BotConfig(scheduler=sched, tactical_rules=rules, **data)
+        try:
+            with open(self.path) as f:
+                data = json.load(f)
+            if not isinstance(data, dict):
+                raise ValueError("config.json root must be a JSON object")
+            sched = SchedulerConfig(**data.pop("scheduler", {}))
+            rules = [TacticalRule(**r) for r in data.pop("tactical_rules", [])]
+            return BotConfig(scheduler=sched, tactical_rules=rules, **data)
+        except Exception as e:
+            import logging
+            logging.getLogger(__name__).warning(
+                "Failed to load config from %s: %s — using defaults", self.path, e
+            )
+            return BotConfig()
 
     def save(self):
-        with open(self.path, "w") as f:
+        import tempfile
+        dir_name = os.path.dirname(os.path.abspath(self.path))
+        with tempfile.NamedTemporaryFile("w", dir=dir_name, delete=False, suffix=".tmp") as f:
             json.dump(asdict(self.config), f, indent=2)
+            tmp_path = f.name
+        os.replace(tmp_path, self.path)
