@@ -22,6 +22,9 @@ class MainWindow(QMainWindow):
         self._timer = QTimer()
         self._timer.timeout.connect(self._refresh_stats)
         self._timer.start(1000)
+        from gui.tray import TrayIcon
+        self._tray = TrayIcon(self)
+        self._tray.show()
 
     def _setup_ui(self):
         self.setWindowTitle("FCO Bot")
