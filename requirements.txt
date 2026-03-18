@@ -1,0 +1,8 @@
+PyQt5>=5.15.0
+opencv-python>=4.8.0
+mss>=9.0.0
+pynput>=1.7.6
+pywin32>=306; sys_platform == "win32"
+pygetwindow>=0.0.9; sys_platform == "win32"
+pytest>=7.4.0
+pytest-qt>=4.2.0
