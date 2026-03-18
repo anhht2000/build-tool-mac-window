@@ -12,13 +12,6 @@ FIXTURES = {
     "tmpl_result":     lambda: _noise(30, 100, seed=4),
 }
 
-def _gradient(h, w, c1, c2):
-    img = np.zeros((h, w, 3), dtype=np.uint8)
-    for x in range(w):
-        t = x / (w - 1)
-        img[:, x] = [int(c1[i] + t * (c2[i] - c1[i])) for i in range(3)]
-    return img
-
 def _noise(h, w, seed):
     return np.random.RandomState(seed).randint(50, 200, (h, w, 3), dtype=np.uint8)
 

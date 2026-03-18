@@ -42,9 +42,8 @@ class GameStateDetector:
         screen = self._capture()
         best_state = GameState.UNKNOWN
         best_conf = 0.0
+        # templates dict only contains non-None images (validated in __init__)
         for state, tmpl in self.templates.items():
-            if tmpl is None:
-                continue
             result = cv2.matchTemplate(screen, tmpl, cv2.TM_CCOEFF_NORMED)
             _, max_val, _, _ = cv2.minMaxLoc(result)
             if np.isnan(max_val):

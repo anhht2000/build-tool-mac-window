@@ -27,6 +27,8 @@ def detector():
         GameState.IN_MATCH:   _load("tmpl_in_match"),
         GameState.RESULT:     _load("tmpl_result"),
     }
+    for state, img in d.templates.items():
+        assert img is not None, f"Fixture PNG for {state} failed to load — run tests/fixtures/gen_fixtures.py first"
     return d
 
 def test_detects_idle_state(detector):
@@ -45,6 +47,11 @@ def test_detects_in_match_state(detector):
         assert detector.detect() == GameState.IN_MATCH
 
 def test_returns_unknown_when_no_match(detector):
-    screen = np.random.randint(0, 64, (200, 400, 3), dtype=np.uint8)
+    screen = np.random.RandomState(42).randint(0, 64, (200, 400, 3), dtype=np.uint8)
     with patch.object(detector, "_capture", return_value=screen):
         assert detector.detect() == GameState.UNKNOWN
+
+def test_detects_result_state(detector):
+    screen = _embed(_load("tmpl_result"))
+    with patch.object(detector, "_capture", return_value=screen):
+        assert detector.detect() == GameState.RESULT
