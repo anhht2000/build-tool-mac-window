@@ -17,8 +17,10 @@ def test_bot_stops_after_scheduler_triggers():
     bot.detector.detect.return_value = GameState.UNKNOWN
     bot.executor = MagicMock()
     bot.start()
-    time.sleep(0.4)
-    assert not bot.running
+    deadline = time.time() + 2.0
+    while bot.running and time.time() < deadline:
+        time.sleep(0.01)
+    assert not bot.running, "bot did not stop within 2 seconds"
 
 def test_tactical_formation_fires_end_to_end():
     rules = [TacticalRule(trigger="score_losing", value=1, formation="B")]
