@@ -9,3 +9,7 @@ stats.json
 *.egg-info/
 dist/
 build/
+
+#temp-plans
+docs/plans/
+docs/superpowers/
